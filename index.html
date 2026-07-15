@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation : Preuves et Propriétés du Parallélisme</title>
+    <style>
+        :root {
+            --bg-color: #0b0b0c;
+            --card-bg: #16161a;
+            --accent-color: #39ff14; /* Vert acide McKinsey */
+            --text-main: #ffffff;
+            --text-muted: #8e8e93;
+            --border-color: #2c2c2e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 650px;
+            width: 100%;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            background-color: #222227;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            color: var(--text-main);
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: #000000;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.99);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+
+        .btn-skip {
+            background-color: #2c2c2e;
+            color: #e5e5ea;
+            border: 1px solid #48484a;
+            margin-top: 10px;
+        }
+
+        .btn-skip:hover {
+            background-color: #3a3a3c;
+        }
+
+        .context-box {
+            background-color: #222227;
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .question-title {
+            color: var(--accent-color);
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-text {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .svg-container {
+            display: flex;
+            justify-content: center;
+            background-color: #1e1e24;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .feedback.success {
+            background-color: rgba(57, 255, 20, 0.1);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        .feedback.error {
+            background-color: rgba(255, 69, 58, 0.1);
+            color: #ff453a;
+            border: 1px solid #ff453a;
+        }
+
+        .score-display {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--accent-color);
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .recap-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .recap-table th, .recap-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .recap-table th {
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>Géométrie & Preuves de Parallélisme</h1>
+        <div class="subtitle">Exercices autonomes d'évaluation</div>
+    </div>
+
+    <!-- ÉCRAN 1 : LOGIN -->
+    <div id="screen-login" class="screen active">
+        <div class="form-group">
+            <label for="student-name">Identifiant élève</label>
+            <input type="text" id="student-name" class="form-control" placeholder="Entrez votre prénom..." autocomplete="off">
+        </div>
+        <button class="btn" onclick="startSession()">Commencer le test</button>
+    </div>
+
+    <!-- ÉCRAN 2 : ZONE D'EXERCICE -->
+    <div id="screen-play" class="screen">
+        <div class="progress-bar" id="progress-indicator">Exercice 1 sur 3</div>
+
+        <div class="context-box" id="problem-context"></div>
+
+        <div class="svg-container" id="svg-graphic"></div>
+
+        <div class="question-box">
+            <div class="question-title" id="question-num">Défi</div>
+            <div class="question-text" id="question-text"></div>
+        </div>
+
+        <div style="background-color: #1e1e24; padding: 20px; border-radius: 8px; border: 1px solid var(--border-color);">
+            <div class="form-group" style="margin-bottom: 12px;">
+                <label for="student-answer">Saisissez votre réponse (valeur numérique) :</label>
+                <input type="number" step="0.01" id="student-answer" class="form-control" placeholder="Ex: 12 ou 4.5">
+            </div>
+            
+            <button class="btn" id="btn-validate" onclick="checkAnswer()">Valider la réponse</button>
+            <button class="btn btn-skip" id="btn-skip" onclick="skipAnswer()">Passer cet exercice ⏭️</button>
+            
+            <div id="feedback-message" class="feedback"></div>
+            <button class="btn btn-secondary" id="btn-next" onclick="nextQuestion()" style="display: none;">Exercice Suivant →</button>
+        </div>
+    </div>
+
+    <!-- ÉCRAN 3 : RECAPITULATIF -->
+    <div id="screen-result" class="screen">
+        <h2>Rapport d'évaluation</h2>
+        <p>Résultats pour : <span id="display-name" style="color: var(--accent-color); font-weight: bold;"></span></p>
+        
+        <div class="score-display" id="final-score">0 / 3</div>
+
+        <table class="recap-table">
+            <thead>
+                <tr>
+                    <th>Exercice</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody id="recap-body"></tbody>
+        </table>
+
+        <button class="btn" style="margin-top: 25px;" onclick="restartSession()">Nouveau Test Aléatoire</button>
+    </div>
+</div>
+
+<script>
+let studentName = "";
+let currentQuestionIndex = 1; 
+let score = 0;
+let questionsPool = [];
+let answersLog = [];
+
+const pointSets = [
+    ["A", "B", "C", "D", "E"],
+    ["P", "Q", "R", "S", "T"],
+    ["K", "L", "M", "N", "O"],
+    ["F", "G", "H", "I", "J"]
+];
+
+function generateSessionQuestions() {
+    questionsPool = [];
+    const pts = pointSets[Math.floor(Math.random() * pointSets.length)];
+    
+    // ==========================================
+    // EXERCICE 1 : VÉRIFICATION DU PARALLÉLISME (Rapports de longueurs / Thalès)
+    // Ici l'élève doit calculer le rapport manquant ou la dimension théorique pour obtenir le parallélisme.
+    // ==========================================
+    const m1 = [2, 3, 1.5, 2.5][Math.floor(Math.random() * 4)];
+    const ad = 3 * m1;
+    const ab = 5 * m1; // Donc DB = 2 * m1
+    const ae = 4.2 * m1;
+    const ac = 7 * m1;  // Rapport AD/AB = AE/AC = 0.6
+    
+    // On veut que l'élève trouve la dimension théorique AC qui rendrait les droites parallèles
+    // Pour ne pas l'aider, on lui donne AE et on lui demande de calculer quelle longueur AC doit faire pour assurer le parallélisme.
+    const ans1 = parseFloat(ac.toFixed(1));
+
+    questionsPool.push({
+        type: "rapports",
+        title: "Exercice 1 : Analyse d'alignement",
+        context: `Les points ${pts[0]}, ${pts[3]}, ${pts[1]} sont alignés dans cet ordre, tout comme les points ${pts[0]}, ${pts[4]}, ${pts[2]}. On souhaite ajuster la structure pour que les segments [${pts[3]}${pts[4]}] et [${pts[1]}${pts[2]}] soient parfaitement parallèles.`,
+        text: `On a mesuré sur le terrain :<br>
+               • ${pts[0]}${pts[3]} = ${ad} m<br>
+               • ${pts[0]}${pts[1]} = ${ab} m<br>
+               • ${pts[0]}${pts[4]} = ${ae} m<br><br>
+               <strong>Quelle doit être la longueur exacte (en m) du segment [${pts[0]}${pts[2]}] pour garantir que les droites (${pts[3]}${pts[4]}) et (${pts[1]}${pts[2]}) soient strictement parallèles ?</strong>`,
+        expected: ans1,
+        svgType: "triangle",
+        pts: { A: pts[0], B: pts[1], C: pts[2], D: pts[3], E: pts[4] }
+    });
+
+    // ==========================================
+    // EXERCICE 2 : DOUBLE PERPENDICULARITÉ ET PYTHAGORE
+    // On a une droite de base (AC) coupée par deux segments [AB] et [CD]. On donne les mesures de deux triangles.
+    // L'élève doit calculer si AB² + AC² = BC² et CD² + AC² = AD² (par exemple) pour voir si les deux sont perpendiculaires à la même droite.
+    // Question : Quelle est la longueur d'un côté pour que la perpendicularité (et donc le parallélisme) soit respectée.
+    // ==========================================
+    const m2 = [1, 2, 1.5, 3][Math.floor(Math.random() * 4)];
+    const tBase = { adj: 3 * m2, opp: 4 * m2, hyp: 5 * m2 }; // Triangle rectangle 3-4-5
+    
+    // On donne les côtés adjacents et on demande la longueur de l'hypoténuse qui garantit l'angle droit (et donc le parallélisme des deux montants verticaux perpendiculaires à la même traverse)
+    const ans2 = parseFloat(tBase.hyp.toFixed(1));
+
+    questionsPool.push({
+        type: "perpendiculaire",
+        title: "Exercice 2 : Alignement d'infrastructure",
+        context: `Deux montants verticaux [${pts[0]}${pts[1]}] et [${pts[2]}${pts[3]}] sont fixés sur un rail horizontal [${pts[0]}${pts[2]}]. Pour que les deux montants soient parfaitement parallèles entre eux, ils doivent tous les deux être perpendiculaires au rail au sol. On sait déjà que (${pts[2]}${pts[3]}) est perpendiculaire à (${pts[0]}${pts[2]}).`,
+        text: `On prend les mesures suivantes sur le premier montant :<br>
+               • ${pts[0]}${pts[1]} = ${tBase.opp} m<br>
+               • ${pts[0]}${pts[2]} = ${tBase.adj} m<br><br>
+               <strong>Quelle doit être la longueur exacte de la diagonale [${pts[1]}${pts[2]}] (en m) pour prouver que le premier montant est lui aussi d'équerre, assurant ainsi le parallélisme des deux montants ?</strong>`,
+        expected: ans2,
+        svgType: "double-perp",
+        pts: { A: pts[0], B: pts[1], C: pts[2], D: pts[3] },
+        dim: { AB: tBase.opp, AC: tBase.adj }
+    });
+
+    // ==========================================
+    // EXERCICE 3 : ANGLE ET PARALLÉLISME COMPLEXE (Somme des angles et angles correspondants)
+    // Au lieu d'une simple lecture, on a deux lignes coupées par une sécante.
+    // L'élève a un triangle formé par les coupes et doit calculer un angle intermédiaire pour en déduire l'angle de parallélisme.
+    // ==========================================
+    const angleA = [40, 50, 60, 45][Math.floor(Math.random() * 4)];
+    const angleB = [70, 65, 80, 75][Math.floor(Math.random() * 4)];
+    // Dans le triangle ABC, la somme fait 180. L'angle C = 180 - (A + B).
+    // Pour que la ligne du bas soit parallèle, l'angle correspondant doit être égal à l'angle calculé.
+    const angleC = 180 - (angleA + angleB);
+    const ans3 = angleC;
+
+    questionsPool.push({
+        type: "angles-complex",
+        title: "Exercice 3 : Orientation angulaire optique",
+        context: `Sur ce dispositif de visée, la ligne supérieure et la ligne inférieure doivent être rigoureusement parallèles. Une ligne brisée forme un triangle interne de sommets ${pts[0]}, ${pts[1]} et ${pts[2]} comme illustré.`,
+        text: `Les capteurs indiquent les mesures d'angles suivants :<br>
+               • L'angle au sommet ${pts[0]} mesure <strong>${angleA}°</strong>.<br>
+               • L'angle au sommet ${pts[1]} mesure <strong>${angleB}°</strong>.<br><br>
+               <strong>Déterminez la mesure de l'angle pointé par le point d'interrogation (en degrés) pour que les deux lignes de guidage soient parallèles.</strong>`,
+        expected: ans3,
+        svgType: "angles-complex-svg",
+        pts: { A: pts[0], B: pts[1], C: pts[2] },
+        angles: { a: angleA, b: angleB }
+    });
+}
+
+function startSession() {
+    const name = document.getElementById('student-name').value.trim();
+    if (name === "") {
+        alert("Veuillez renseigner votre identifiant.");
+        return;
+    }
+    studentName = name;
+    document.getElementById('display-name').innerText = studentName;
+    
+    generateSessionQuestions();
+    
+    document.getElementById('screen-login').classList.remove('active');
+    document.getElementById('screen-play').classList.add('active');
+    
+    currentQuestionIndex = 1;
+    score = 0;
+    answersLog = [];
+    showQuestion();
+}
+
+function showQuestion() {
+    document.getElementById('progress-indicator').innerText = `Exercice ${currentQuestionIndex} sur 3`;
+    
+    const q = questionsPool[currentQuestionIndex - 1];
+    document.getElementById('problem-context').innerHTML = `<strong>Situation :</strong> ${q.context}`;
+    document.getElementById('question-num').innerText = q.title;
+    document.getElementById('question-text').innerHTML = q.text;
+    
+    document.getElementById('student-answer').value = "";
+    document.getElementById('feedback-message').style.display = "none";
+    document.getElementById('btn-next').style.display = "none";
+    document.getElementById('btn-validate').style.display = "block";
+    document.getElementById('btn-skip').style.display = "block";
+
+    renderSVG(q);
+}
+
+function renderSVG(q) {
+    const container = document.getElementById('svg-graphic');
+    if (q.svgType === "triangle") {
+        container.innerHTML = `
+            <svg width="240" height="160" viewBox="0 0 240 160">
+                <polygon points="30,140 210,140 120,20" fill="none" stroke="#444" stroke-width="2"/>
+                <line x1="75" y1="80" x2="165" y2="80" stroke="var(--accent-color)" stroke-width="2"/>
+                <!-- Points -->
+                <circle cx="120" cy="20" r="4" fill="#fff"/><text x="115" y="15" fill="#fff" font-weight="bold">${q.pts.A}</text>
+                <circle cx="30" cy="140" r="4" fill="#fff"/><text x="15" y="150" fill="#fff" font-weight="bold">${q.pts.B}</text>
+                <circle cx="210" cy="140" r="4" fill="#fff"/><text x="215" y="150" fill="#fff" font-weight="bold">${q.pts.C}</text>
+                <circle cx="75" cy="80" r="4" fill="var(--accent-color)"/><text x="60" y="80" fill="var(--accent-color)" font-weight="bold">${q.pts.D}</text>
+                <circle cx="165" cy="80" r="4" fill="var(--accent-color)"/><text x="175" y="80" fill="var(--accent-color)" font-weight="bold">${q.pts.E}</text>
+            </svg>
+        `;
+    } else if (q.svgType === "double-perp") {
+        container.innerHTML = `
+            <svg width="240" height="160" viewBox="0 0 240 160">
+                <!-- Traverse sol -->
+                <line x1="20" y1="130" x2="220" y2="130" stroke="#8e8e93" stroke-width="3"/>
+                <!-- Montant 1 -->
+                <line x1="60" y1="130" x2="60" y2="40" stroke="var(--accent-color)" stroke-width="2"/>
+                <!-- Montant 2 -->
+                <line x1="180" y1="130" x2="180" y2="40" stroke="var(--accent-color)" stroke-width="2"/>
+                <!-- Diagonale de controle en pointillés -->
+                <line x1="60" y1="40" x2="180" y2="130" stroke="#fff" stroke-dasharray="4" stroke-width="1.5"/>
+                <!-- Symbole angle droit sur montant 2 d'office -->
+                <rect x="170" y="120" width="10" height="10" fill="none" stroke="#fff" stroke-width="1"/>
+                <!-- Points -->
+                <circle cx="60" cy="130" r="4" fill="#fff"/><text x="50" y="150" fill="#fff" font-weight="bold">${q.pts.A}</text>
+                <circle cx="60" cy="40" r="4" fill="#fff"/><text x="50" y="30" fill="#fff" font-weight="bold">${q.pts.B}</text>
+                <circle cx="180" cy="130" r="4" fill="#fff"/><text x="185" y="150" fill="#fff" font-weight="bold">${q.pts.C}</text>
+                <circle cx="180" cy="40" r="4" fill="#fff"/><text x="185" y="30" fill="#fff" font-weight="bold">${q.pts.D}</text>
+            </svg>
+        `;
+    } else if (q.svgType === "angles-complex-svg") {
+        container.innerHTML = `
+            <svg width="240" height="160" viewBox="0 0 240 160">
+                <!-- Deux lignes horizontales -->
+                <line x1="20" y1="30" x2="220" y2="30" stroke="#8e8e93" stroke-width="2"/>
+                <line x1="20" y1="130" x2="220" y2="130" stroke="#8e8e93" stroke-width="2"/>
+                <!-- Triangle interne -->
+                <polyline points="60,30 160,80 100,130" fill="none" stroke="var(--accent-color)" stroke-width="2"/>
+                <!-- Points -->
+                <circle cx="60" cy="30" r="4" fill="#fff"/><text x="55" y="20" fill="#fff" font-weight="bold">${q.pts.A}</text>
+                <circle cx="160" cy="80" r="4" fill="#fff"/><text x="170" y="85" fill="#fff" font-weight="bold">${q.pts.B}</text>
+                <circle cx="100" cy="130" r="4" fill="#fff"/><text x="95" y="150" fill="#fff" font-weight="bold">${q.pts.C}</text>
+                <!-- Annotations angles -->
+                <text x="75" y="45" fill="var(--accent-color)" font-size="11">${q.angles.a}°</text>
+                <text x="135" y="80" fill="var(--accent-color)" font-size="11">${q.angles.b}°</text>
+                <text x="110" y="120" fill="#ff453a" font-weight="bold" font-size="14">?</text>
+            </svg>
+        `;
+    }
+}
+
+function checkAnswer() {
+    const ans = parseFloat(document.getElementById('student-answer').value);
+    if (isNaN(ans)) {
+        alert("Veuillez saisir une valeur numérique.");
+        return;
+    }
+
+    const q = questionsPool[currentQuestionIndex - 1];
+    const isCorrect = Math.abs(ans - q.expected) < 0.15;
+    const fb = document.getElementById('feedback-message');
+    
+    fb.style.display = "block";
+    if (isCorrect) {
+        fb.className = "feedback success";
+        fb.innerText = "Réponse enregistrée. Analyse validée.";
+        score++;
+        answersLog.push({ title: q.title, res: "Correct ✅" });
+    } else {
+        fb.className = "feedback error";
+        fb.innerText = "Réponse enregistrée. Analyse erronée.";
+        answersLog.push({ title: q.title, res: "Incorrect ❌" });
+    }
+
+    lockInteraction();
+}
+
+function skipAnswer() {
+    const q = questionsPool[currentQuestionIndex - 1];
+    const fb = document.getElementById('feedback-message');
+    
+    fb.className = "feedback";
+    fb.style.display = "block";
+    fb.style.backgroundColor = "#2c2c2e";
+    fb.style.color = "#8e8e93";
+    fb.style.border = "1px solid #48484a";
+    fb.innerText = "Exercice ignoré. Pas de pénalité appliquée.";
+    
+    answersLog.push({ title: q.title, res: "Sauté ⏭️" });
+    
+    lockInteraction();
+}
+
+function lockInteraction() {
+    document.getElementById('btn-validate').style.display = "none";
+    document.getElementById('btn-skip').style.display = "none";
+    document.getElementById('btn-next').style.display = "block";
+}
+
+function nextQuestion() {
+    if (currentQuestionIndex < 3) {
+        currentQuestionIndex++;
+        showQuestion();
+    } else {
+        showRecap();
+    }
+}
+
+function showRecap() {
+    document.getElementById('screen-play').classList.remove('active');
+    document.getElementById('screen-result').classList.add('active');
+    
+    document.getElementById('final-score').innerText = `${score} / 3`;
+    
+    let html = "";
+    answersLog.forEach(item => {
+        let color = "#ff453a"; 
+        if (item.res.includes("Correct")) color = "var(--accent-color)";
+        else if (item.res.includes("Sauté")) color = "#e5e5ea"; 
+
+        html += `
+            <tr>
+                <td>${item.title}</td>
+                <td style="font-weight: bold; color: ${color}">${item.res}</td>
+            </tr>
+        `;
+    });
+    document.getElementById('recap-body').innerHTML = html;
+}
+
+function restartSession() {
+    document.getElementById('screen-result').classList.remove('active');
+    document.getElementById('screen-play').classList.add('active');
+    
+    currentQuestionIndex = 1;
+    score = 0;
+    answersLog = [];
+    generateSessionQuestions();
+    showQuestion();
+}
+</script>
+</body>
+</html>
