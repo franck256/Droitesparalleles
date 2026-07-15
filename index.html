@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluation Autonome : Géométrie et Alignement</title>
+    <style>
+        :root {
+            --bg-color: #0b0b0c;
+            --card-bg: #16161a;
+            --accent-color: #39ff14; /* Vert acide McKinsey */
+            --text-main: #ffffff;
+            --text-muted: #8e8e93;
+            --border-color: #2c2c2e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 650px;
+            width: 100%;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            background-color: #222227;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            color: var(--text-main);
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: #000000;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.99);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+
+        .btn-skip {
+            background-color: #2c2c2e;
+            color: #e5e5ea;
+            border: 1px solid #48484a;
+            margin-top: 10px;
+        }
+
+        .btn-skip:hover {
+            background-color: #3a3a3c;
+        }
+
+        .context-box {
+            background-color: #222227;
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .question-title {
+            color: var(--accent-color);
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-text {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .svg-container {
+            display: flex;
+            justify-content: center;
+            background-color: #1e1e24;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .feedback.success {
+            background-color: rgba(57, 255, 20, 0.1);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        .feedback.error {
+            background-color: rgba(255, 69, 58, 0.1);
+            color: #ff453a;
+            border: 1px solid #ff453a;
+        }
+
+        .score-display {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--accent-color);
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .recap-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .recap-table th, .recap-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .recap-table th {
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>Analyse Spatiale & Alignements</h1>
+        <div class="subtitle">Validation des acquis géométriques autonomes</div>
+    </div>
+
+    <!-- ÉCRAN 1 : LOGIN -->
+    <div id="screen-login" class="screen active">
+        <div class="form-group">
+            <label for="student-name">Identifiant élève</label>
+            <input type="text" id="student-name" class="form-control" placeholder="Entrez votre prénom ou code..." autocomplete="off">
+        </div>
+        <button class="btn" onclick="startSession()">Démarrer l'exercice</button>
+    </div>
+
+    <!-- ÉCRAN 2 : ZONE D'EXERCICE -->
+    <div id="screen-play" class="screen">
+        <div class="progress-bar" id="progress-indicator">Exercice 1 sur 3</div>
+
+        <div class="context-box" id="problem-context"></div>
+
+        <div class="svg-container" id="svg-graphic"></div>
+
+        <div class="question-box">
+            <div class="question-title" id="question-num">Défi Géométrique</div>
+            <div class="question-text" id="question-text"></div>
+        </div>
+
+        <div style="background-color: #1e1e24; padding: 20px; border-radius: 8px; border: 1px solid var(--border-color);">
+            <div class="form-group" style="margin-bottom: 12px;">
+                <label for="student-answer">Votre résultat numérique :</label>
+                <input type="number" step="0.01" id="student-answer" class="form-control" placeholder="Saisir la valeur exacte ou arrondie au dixième...">
+            </div>
+            
+            <button class="btn" id="btn-validate" onclick="checkAnswer()">Soumettre la réponse</button>
+            <button class="btn btn-skip" id="btn-skip" onclick="skipAnswer()">Passer cet exercice ⏭️</button>
+            
+            <div id="feedback-message" class="feedback"></div>
+            <button class="btn btn-secondary" id="btn-next" onclick="nextQuestion()" style="display: none;">Exercice Suivant →</button>
+        </div>
+    </div>
+
+    <!-- ÉCRAN 3 : RECAPITULATIF -->
+    <div id="screen-result" class="screen">
+        <h2>Rapport de Performance</h2>
+        <p>Session enregistrée pour : <span id="display-name" style="color: var(--accent-color); font-weight: bold;"></span></p>
+        
+        <div class="score-display" id="final-score">0 / 3</div>
+
+        <table class="recap-table">
+            <thead>
+                <tr>
+                    <th>Exercice</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody id="recap-body"></tbody>
+        </table>
+
+        <button class="btn" style="margin-top: 25px;" onclick="restartSession()">Nouveau Test Aléatoire</button>
+    </div>
+</div>
+
+<script>
+let studentName = "";
+let currentQuestionIndex = 1; 
+let score = 0;
+let questionsPool = [];
+let answersLog = [];
+
+// Générateurs de configurations géométriques autonomes et uniques
+const pointSets = [
+    ["A", "B", "C", "D", "E"],
+    ["P", "Q", "R", "S", "T"],
+    ["K", "L", "M", "N", "O"],
+    ["F", "G", "H", "I", "J"]
+];
+
+function generateSessionQuestions() {
+    questionsPool = [];
+    const pts = pointSets[Math.floor(Math.random() * pointSets.length)];
+    
+    // EXERCICE 1 : Configuration en Triangle avec Parallèles (Calcul de longueur)
+    // Ne nécessite aucun calcul préalable, toutes les mesures nécessaires au calcul sont fournies.
+    const mult1 = [2, 3, 4, 1.5][Math.floor(Math.random() * 4)];
+    const ab = 5 * mult1;
+    const ad = 2 * mult1;
+    const bc = 8 * mult1;
+    const de = 3.2 * mult1; // Valeur théorique si parallèle, mais ici on demande de calculer de
+    const ans1 = parseFloat(de.toFixed(1));
+
+    questionsPool.push({
+        type: "thales",
+        title: "Exercice 1 : Configuration Triangulaire",
+        context: `Sur le schéma ci-dessous, les points ${pts[0]}, ${pts[3]} et ${pts[1]} d'une part, et les points ${pts[0]}, ${pts[4]} et ${pts[2]} d'autre part, sont alignés. Les droites (${pts[3]}${pts[4]}) et (${pts[1]}${pts[2]}) sont parallèles.`,
+        text: `On dispose des dimensions de l'installation :<br>
+               • ${pts[0]}${pts[1]} = ${ab} m<br>
+               • ${pts[0]}${pts[3]} = ${ad} m<br>
+               • ${pts[1]}${pts[2]} = ${bc} m<br><br>
+               <strong>Calculez la longueur exacte du segment [${pts[3]}${pts[4]}] (en mètres).</strong>`,
+        expected: ans1,
+        svgType: "triangle",
+        pts: { A: pts[0], B: pts[1], C: pts[2], D: pts[3], E: pts[4] }
+    });
+
+    // EXERCICE 2 : Configuration d'Équerre (Calcul de diagonale)
+    const mult2 = [1, 2, 0.5, 1.5][Math.floor(Math.random() * 4)];
+    const side1 = 6 * mult2;
+    const side2 = 8 * mult2;
+    const hyp = 10 * mult2;
+    const ans2 = parseFloat(hyp.toFixed(1));
+
+    questionsPool.push({
+        type: "pythagore",
+        title: "Exercice 2 : Alignement d'Équerre",
+        context: `Dans cette structure métallique de contrôle, la tige verticale [${pts[0]}${pts[1]}] et la base horizontale [${pts[0]}${pts[2]}] forment un angle droit parfait de 90° au point ${pts[0]}.`,
+        text: `On souhaite relier les sommets par un câble d'acier diagonal [${pts[1]}${pts[2]}].<br>
+               Données relevées :<br>
+               • ${pts[0]}${pts[1]} = ${side1} m<br>
+               • ${pts[0]}${pts[2]} = ${side2} m<br><br>
+               <strong>Déterminez la longueur nécessaire pour le câble [${pts[1]}${pts[2]}] (en mètres).</strong>`,
+        expected: ans2,
+        svgType: "right-triangle",
+        pts: { A: pts[0], B: pts[1], C: pts[2] }
+    });
+
+    // EXERCICE 3 : Alignement de Rails (Calcul d'angles de dérivation)
+    const angleBase = [55, 65, 75, 115, 125][Math.floor(Math.random() * 5)];
+    const ans3 = angleBase;
+
+    questionsPool.push({
+        type: "angles",
+        title: "Exercice 3 : Déviation Angulaire",
+        context: `Une traverse coupe deux rails de guidage de manière rectiligne. Pour éviter tout déraillement, les deux rails doivent rester parfaitement parallèles.`,
+        text: `L'analyseur optique indique que la traverse forme avec le premier rail un angle aigu de <strong>${angleBase}°</strong>.<br><br>
+               <strong>Quelle doit être la mesure exacte (en degrés) de l'angle alterne-interne associé pour que le second rail soit rigoureusement parallèle au premier ?</strong>`,
+        expected: ans3,
+        svgType: "parallel-lines",
+        angle: angleBase
+    });
+}
+
+function startSession() {
+    const name = document.getElementById('student-name').value.trim();
+    if (name === "") {
+        alert("Veuillez renseigner votre identifiant.");
+        return;
+    }
+    studentName = name;
+    document.getElementById('display-name').innerText = studentName;
+    
+    generateSessionQuestions();
+    
+    document.getElementById('screen-login').classList.remove('active');
+    document.getElementById('screen-play').classList.add('active');
+    
+    currentQuestionIndex = 1;
+    score = 0;
+    answersLog = [];
+    showQuestion();
+}
+
+function showQuestion() {
+    document.getElementById('progress-indicator').innerText = `Exercice ${currentQuestionIndex} sur 3`;
+    
+    const q = questionsPool[currentQuestionIndex - 1];
+    document.getElementById('problem-context').innerHTML = `<strong>Situation :</strong> ${q.context}`;
+    document.getElementById('question-num').innerText = q.title;
+    document.getElementById('question-text').innerHTML = q.text;
+    
+    // Réinitialisation des inputs et boutons
+    document.getElementById('student-answer').value = "";
+    document.getElementById('feedback-message').style.display = "none";
+    document.getElementById('btn-next').style.display = "none";
+    document.getElementById('btn-validate').style.display = "block";
+    document.getElementById('btn-skip').style.display = "block";
+
+    renderSVG(q);
+}
+
+function renderSVG(q) {
+    const container = document.getElementById('svg-graphic');
+    if (q.svgType === "triangle") {
+        container.innerHTML = `
+            <svg width="240" height="160" viewBox="0 0 240 160">
+                <polygon points="30,140 210,140 120,20" fill="none" stroke="#444" stroke-width="2"/>
+                <line x1="75" y1="80" x2="165" y2="80" stroke="var(--accent-color)" stroke-width="2"/>
+                <!-- Points -->
+                <circle cx="120" cy="20" r="4" fill="#fff"/><text x="115" y="15" fill="#fff" font-weight="bold">${q.pts.A}</text>
+                <circle cx="30" cy="140" r="4" fill="#fff"/><text x="15" y="150" fill="#fff" font-weight="bold">${q.pts.B}</text>
+                <circle cx="210" cy="140" r="4" fill="#fff"/><text x="215" y="150" fill="#fff" font-weight="bold">${q.pts.C}</text>
+                <circle cx="75" cy="80" r="4" fill="var(--accent-color)"/><text x="60" y="80" fill="var(--accent-color)" font-weight="bold">${q.pts.D}</text>
+                <circle cx="165" cy="80" r="4" fill="var(--accent-color)"/><text x="175" y="80" fill="var(--accent-color)" font-weight="bold">${q.pts.E}</text>
+            </svg>
+        `;
+    } else if (q.svgType === "right-triangle") {
+        container.innerHTML = `
+            <svg width="240" height="160" viewBox="0 0 240 160">
+                <polygon points="50,130 190,130 50,30" fill="none" stroke="var(--accent-color)" stroke-width="2"/>
+                <rect x="50" y="120" width="10" height="10" fill="none" stroke="#fff" stroke-width="1"/>
+                <circle cx="50" cy="130" r="4" fill="#fff"/><text x="35" y="145" fill="#fff" font-weight="bold">${q.pts.A}</text>
+                <circle cx="50" cy="30" r="4" fill="#fff"/><text x="45" y="20" fill="#fff" font-weight="bold">${q.pts.B}</text>
+                <circle cx="190" cy="130" r="4" fill="#fff"/><text x="200" y="140" fill="#fff" font-weight="bold">${q.pts.C}</text>
+            </svg>
+        `;
+    } else if (q.svgType === "parallel-lines") {
+        container.innerHTML = `
+            <svg width="240" height="160" viewBox="0 0 240 160">
+                <line x1="20" y1="45" x2="220" y2="45" stroke="var(--accent-color)" stroke-width="2"/>
+                <line x1="20" y1="115" x2="220" y2="115" stroke="var(--accent-color)" stroke-width="2"/>
+                <line x1="80" y1="145" x2="160" y2="15" stroke="#fff" stroke-width="1.5"/>
+                <!-- Secteurs angulaires -->
+                <path d="M 142 45 A 15 15 0 0 1 135 55" fill="none" stroke="#ff453a" stroke-width="2"/>
+                <path d="M 100 115 A 15 15 0 0 1 107 105" fill="none" stroke="#ff453a" stroke-width="2"/>
+                <text x="145" y="65" fill="#ff453a" font-size="12" font-weight="bold">${q.angle}°</text>
+                <text x="75" y="105" fill="#ff453a" font-size="12" font-weight="bold">?</text>
+            </svg>
+        `;
+    }
+}
+
+function checkAnswer() {
+    const ans = parseFloat(document.getElementById('student-answer').value);
+    if (isNaN(ans)) {
+        alert("Veuillez saisir une valeur numérique.");
+        return;
+    }
+
+    const q = questionsPool[currentQuestionIndex - 1];
+    const isCorrect = Math.abs(ans - q.expected) < 0.15;
+    const fb = document.getElementById('feedback-message');
+    
+    fb.style.display = "block";
+    if (isCorrect) {
+        fb.className = "feedback success";
+        fb.innerText = "Réponse enregistrée. Analyse validée.";
+        score++;
+        answersLog.push({ title: q.title, res: "Correct ✅" });
+    } else {
+        fb.className = "feedback error";
+        fb.innerText = "Réponse enregistrée. Analyse erronée.";
+        answersLog.push({ title: q.title, res: "Incorrect ❌" });
+    }
+
+    lockInteraction();
+}
+
+function skipAnswer() {
+    const q = questionsPool[currentQuestionIndex - 1];
+    const fb = document.getElementById('feedback-message');
+    
+    fb.className = "feedback";
+    fb.style.display = "block";
+    fb.style.backgroundColor = "#2c2c2e";
+    fb.style.color = "#8e8e93";
+    fb.style.border = "1px solid #48484a";
+    fb.innerText = "Exercice ignoré. Pas de pénalité appliquée.";
+    
+    answersLog.push({ title: q.title, res: "Sauté ⏭️" });
+    
+    lockInteraction();
+}
+
+function lockInteraction() {
+    document.getElementById('btn-validate').style.display = "none";
+    document.getElementById('btn-skip').style.display = "none";
+    document.getElementById('btn-next').style.display = "block";
+}
+
+function nextQuestion() {
+    if (currentQuestionIndex < 3) {
+        currentQuestionIndex++;
+        showQuestion();
+    } else {
+        showRecap();
+    }
+}
+
+function showRecap() {
+    document.getElementById('screen-play').classList.remove('active');
+    document.getElementById('screen-result').classList.add('active');
+    
+    // Score final (uniquement les réussites sur le total d'exercices)
+    document.getElementById('final-score').innerText = `${score} / 3`;
+    
+    let html = "";
+    answersLog.forEach(item => {
+        let color = "#ff453a"; // rouge par défaut (incorrect)
+        if (item.res.includes("Correct")) color = "var(--accent-color)";
+        else if (item.res.includes("Sauté")) color = "#e5e5ea"; // blanc/gris pour sauté
+
+        html += `
+            <tr>
+                <td>${item.title}</td>
+                <td style="font-weight: bold; color: ${color}">${item.res}</td>
+            </tr>
+        `;
+    });
+    document.getElementById('recap-body').innerHTML = html;
+}
+
+function restartSession() {
+    document.getElementById('screen-result').classList.remove('active');
+    document.getElementById('screen-play').classList.add('active');
+    
+    currentQuestionIndex = 1;
+    score = 0;
+    answersLog = [];
+    generateSessionQuestions();
+    showQuestion();
+}
+</script>
+</body>
+</html>
