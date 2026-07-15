@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur Géométrie - Parallélisme (3e)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 22px;
+            text-align: center;
+            color: #0071e3;
+            margin-top: 0;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            background-color: #0071e3;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 20px;
+        }
+        .btn:hover {
+            background-color: #005bb5;
+        }
+        .btn-reset {
+            background-color: #86868b;
+        }
+        .btn-reset:hover {
+            background-color: #6e6e73;
+        }
+        .exercice {
+            border-left: 4px solid #0071e3;
+            background-color: #f5f5f7;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 12px 12px 0;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .outil-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            background: #e8e8ed;
+            padding: 4px 8px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            color: #515154;
+        }
+        .enonce {
+            font-size: 15px;
+            line-height: 1.5;
+            white-space: pre-line;
+            margin-bottom: 15px;
+        }
+        .question {
+            font-weight: bold;
+            color: #1d1d1f;
+        }
+        svg {
+            background: white;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Géométrie : Démontrer le parallélisme</h1>
+    <button class="btn" id="btn-action" onclick="genererEtape()">Générer la Question 1</button>
+    <button class="btn btn-reset" id="btn-reset" onclick="recommencer()" style="display:none;">Recommencer 🔄</button>
+    
+    <div id="zone-exercices"></div>
+</div>
+
+<script>
+let etape = 1;
+const zone = document.getElementById('zone-exercices');
+const btnAction = document.getElementById('btn-action');
+const btnReset = document.getElementById('btn-reset');
+
+// Données variables pour changer à chaque clic de Reset
+let listesDroites = [['(d₁)', '(d₂)', '(d₃)'], ['(Δ₁)', '(Δ₂)', '(Δ₃)'], ['(D)', "(D')", "(D'')"]];
+let valeursPythagore = [[3, 4, 5], [6, 8, 10], [4.5, 6, 7.5]];
+let valeursThales = [[3, 6, 2.5, 5], [4, 8, 3, 6], [2, 6, 2.5, 7.5]];
+let anglesAlternes = [62, 58, 65, 72];
+
+function genererEtape() {
+    let html = '';
+    
+    if (etape === 1) {
+        let droites = listesDroites[Math.floor(Math.random() * listesDroites.length)];
+        html = `
+            <div class="exercice">
+                <div class="outil-badge">Outil fondamental (6e/5e)</div>
+                <div class="enonce">
+                    On considère trois droites ${droites[0]}, ${droites[1]} et ${droites[2]}.
+                    On sait que la droite ${droites[0]} est parallèle à la droite ${droites[1]}.
+                    On sait également que la droite ${droites[1]} est parallèle à la droite ${droites[2]}.
+                    
+                    <span class="question">Question 1 :</span> Démontrer que les droites ${droites[0]} et ${droites[2]} sont parallèles. Justifier avec précision.
+                </div>
+                <svg width="100%" height="120" viewBox="0 0 400 120">
+                    <line x1="20" y1="30" x2="380" y2="30" stroke="#0071e3" stroke-width="2"/>
+                    <text x="340" y="25" fill="#0071e3" font-weight="bold">${droites[0]}</text>
+                    <line x1="20" y1="60" x2="380" y2="60" stroke="#ff3b30" stroke-width="2"/>
+                    <text x="340" y="55" fill="#ff3b30" font-weight="bold">${droites[1]}</text>
+                    <line x1="20" y1="90" x2="380" y2="90" stroke="#34c759" stroke-width="2"/>
+                    <text x="340" y="85" fill="#34c759" font-weight="bold">${droites[2]}</text>
+                </svg>
+            </div>`;
+        btnAction.innerText = "Générer la Question 2";
+        etape = 2;
+    } 
+    
+    else if (etape === 2) {
+        let triang = valeursPythagore[Math.floor(Math.random() * valeursPythagore.length)];
+        html = `
+            <div class="exercice">
+                <div class="outil-badge">Outil Réciproque Pythagore (4e)</div>
+                <div class="enonce">
+                    Soit un triangle ABC tel que AB = ${triang[0]} cm, AC = ${triang[1]} cm et BC = ${triang[2]} cm.
+                    
+                    <span class="question">Question 2 :</span> Démontrer que le triangle ABC est un triangle rectangle en A.
+                </div>
+                <svg width="100%" height="150" viewBox="0 0 400 150">
+                    <polygon points="50,120 250,120 50,30" fill="none" stroke="#0071e3" stroke-width="2"/>
+                    <text x="35" y="135" font-weight="bold">A</text>
+                    <text x="260" y="135" font-weight="bold">C</text>
+                    <text x="45" y="25" font-weight="bold">B</text>
+                    <text x="140" y="140" font-size="12">${triang[1]} cm</text>
+                    <text x="25" y="80" font-size="12">${triang[0]} cm</text>
+                    <text x="150" y="65" font-size="12">${triang[2]} cm</text>
+                </svg>
+            </div>`;
+        btnAction.innerText = "Générer la Question 3";
+        etape = 3;
+    } 
+    
+    else if (etape === 3) {
+        html = `
+            <div class="exercice">
+                <div class="outil-badge">Outil Perpendiculaires & Parallèles (6e/5e)</div>
+                <div class="enonce">
+                    On reprend la configuration précédente avec le triangle ABC rectangle en A. 
+                    On construit la droite (d) perpendiculaire à la droite (AC) passant par le point C.
+                    
+                    <span class="question">Question 3 :</span> En utilisant le résultat de la question 2, en déduire que la droite (AB) et la droite (d) sont parallèles.
+                </div>
+                <svg width="100%" height="160" viewBox="0 0 400 160">
+                    <polygon points="50,110 250,110 50,30" fill="none" stroke="#1d1d1f" stroke-width="1.5"/>
+                    <line x1="50" y1="10" x2="50" y2="150" stroke="#0071e3" stroke-width="2"/>
+                    <line x1="250" y1="10" x2="250" y2="150" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4"/>
+                    <text x="35" y="120" font-weight="bold">A</text>
+                    <text x="260" y="120" font-weight="bold">C</text>
+                    <text x="35" y="25" font-weight="bold">B</text>
+                    <text x="265" y="25" fill="#ff3b30" font-weight="bold">(d)</text>
+                    <text x="20" y="150" fill="#0071e3" font-weight="bold">(AB)</text>
+                    <rect x="50" y="100" width="10" height="10" fill="none" stroke="black"/>
+                    <rect x="240" y="100" width="10" height="10" fill="none" stroke="red"/>
+                </svg>
+            </div>`;
+        btnAction.innerText = "Générer la Question 4";
+        etape = 4;
+    } 
+    
+    else if (etape === 4) {
+        let th = valeursThales[Math.floor(Math.random() * valeursThales.length)];
+        html = `
+            <div class="exercice">
+                <div class="outil-badge">Outil Réciproque Thalès (4e)</div>
+                <div class="enonce">
+                    Les droites (AM) et (AN) sont sécantes en A. 
+                    On donne les longueurs suivantes : AB = ${th[0]} cm, AM = ${th[1]} cm, AC = ${th[2]} cm et AN = ${th[3]} cm.
+                    Les points A, B, M d'une part et A, C, N d'autre part sont alignés dans le même ordre.
+                    
+                    <span class="question">Question 4 :</span> Démontrer que les droites (BC) et (MN) sont parallèles.
+                </div>
+                <svg width="100%" height="160" viewBox="0 0 400 160">
+                    <line x1="30" y1="130" x2="350" y2="20" stroke="black" stroke-dasharray="2"/>
+                    <line x1="30" y1="130" x2="380" y2="130" stroke="black" stroke-dasharray="2"/>
+                    <line x1="150" y1="130" x2="130" y2="95" stroke="#0071e3" stroke-width="2"/>
+                    <line x1="300" y1="130" x2="257" y2="52" stroke="#34c759" stroke-width="2"/>
+                    <text x="20" y="145" font-weight="bold">A</text>
+                    <text x="145" y="145" font-weight="bold">B</text>
+                    <text x="295" y="145" font-weight="bold">M</text>
+                    <text x="125" y="85" font-weight="bold">C</text>
+                    <text x="250" y="45" font-weight="bold">N</text>
+                </svg>
+            </div>`;
+        btnAction.innerText = "Générer la Question 5";
+        etape = 5;
+    } 
+    
+    else if (etape === 5) {
+        let a = anglesAlternes[Math.floor(Math.random() * anglesAlternes.length)];
+        html = `
+            <div class="exercice">
+                <div class="outil-badge">Outil Angles Alterne-Interne (5e)</div>
+                <div class="enonce">
+                    Deux droites (xy) et (zt) sont coupées par une sécante (uv) respectivement aux points P et Q.
+                    L'angle déterminé par la sécante et la droite (xy) mesure ${a}°.
+                    L'angle alterne-interne associé mesuré sur la droite (zt) mesure également ${a}°.
+                    
+                    <span class="question">Question 5 :</span> Que peut-on en déduire pour les droites (xy) et (zt) ? Justifier avec rigueur.
+                </div>
+                <svg width="100%" height="130" viewBox="0 0 400 130">
+                    <line x1="20" y1="35" x2="380" y2="35" stroke="#0071e3" stroke-width="2"/>
+                    <line x1="20" y1="95" x2="380" y2="95" stroke="#0071e3" stroke-width="2"/>
+                    <line x1="120" y1="120" x2="280" y2="10" stroke="#ff3b30" stroke-width="1.5"/>
+                    <text x="25" y="30" font-size="13">x</text>
+                    <text x="365" y="30" font-size="13">y</text>
+                    <text x="25" y="90" font-size="13">z</text>
+                    <text x="365" y="90" font-size="13">t</text>
+                    <text x="250" y="30" font-weight="bold" fill="#ff3b30">P</text>
+                    <text x="170" y="115" font-weight="bold" fill="#ff3b30">Q</text>
+                    <text x="210" y="52" font-size="11" fill="red">${a}°</text>
+                    <text x="185" y="85" font-size="11" fill="red">${a}°</text>
+                </svg>
+            </div>`;
+        btnAction.style.display = 'none';
+        btnReset.style.display = 'block';
+    }
+
+    zone.insertAdjacentHTML('beforeend', html);
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function recommencer() {
+    zone.innerHTML = '';
+    etape = 1;
+    btnAction.style.display = 'block';
+    btnAction.innerText = "Générer la Question 1";
+    btnReset.style.display = 'none';
+}
+</script>
+
+</body>
+</html>
